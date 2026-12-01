@@ -1,0 +1,53 @@
+# Terraform directories and lock files
+.terraform/
+.terraform.lock.hcl
+.terraform.tfstate.lock.info
+
+# Terraform state files (can contain sensitive data, credentials, IPs, secrets)
+*.tfstate
+*.tfstate.*
+terraform.tfstate
+terraform.tfstate.backup
+
+# Terraform variable files (secrets)
+*.tfvars
+*.tfvars.json
+!terraform.tfvars.example
+
+# Terraform plan files
+*.tfplan
+tfplan*
+plan.out
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+*.log
+*.bak
+*.tmp
+
+# Debug and crash logs
+crash.log
+crash.*.log
+debug.log
+
+# Local override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# OS and system files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
