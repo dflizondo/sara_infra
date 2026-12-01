@@ -1,0 +1,30 @@
+# Directorio local de plugins y caché de Terraform
+.terraform/
+.terraform.tfstate.lock.info
+
+# Archivos de estado (pueden contener credenciales, IPs y secretos en texto plano)
+*.tfstate
+*.tfstate.*
+
+# Archivos de variables sensibles o de entorno local
+*.tfvars
+!terraform.tfvars.example
+
+# Archivos de planes guardados en binario o texto
+*.tfplan
+tfplan*
+
+# Logs de depuración y archivos de crash
+crash.log
+crash.*.log
+
+# Archivos de configuración de overrides locales
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Archivos temporales o del sistema operativo
+*.tmp
+*.bak
+.DS_Store
