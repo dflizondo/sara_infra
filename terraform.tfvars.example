@@ -1,0 +1,54 @@
+# Example terraform.tfvars - Copy to terraform.tfvars and fill in your values
+# DO NOT commit terraform.tfvars to Git (already in .gitignore)
+
+# AWS & Environment
+aws_region   = "us-east-1"
+environment  = "dev"           # Options: dev, staging, prod
+project_name = "sara"
+
+# VPC & Networking
+vpc_cidr              = "10.0.0.0/16"
+public_subnet_cidrs   = ["10.0.1.0/24", "10.0.2.0/24"]
+private_subnet_cidrs  = ["10.0.10.0/24", "10.0.11.0/24"]
+availability_zones    = ["us-east-1a", "us-east-1b"]
+
+# ECS Configuration
+ecs_cluster_name      = "sara-cluster"
+container_port_app   = 3000
+container_port_api   = 8000
+container_port_rag   = 8001
+
+# Task sizing (adjust based on your needs)
+# For dev: 256 CPU, 512 MB memory
+# For prod: 512+ CPU, 1024+ MB memory
+app_cpu              = 256
+app_memory           = 512
+app_desired_count    = 1   # 2-3 for prod for HA
+
+# RDS PostgreSQL Configuration
+rds_engine_version   = "15.4"
+rds_instance_class   = "db.t3.micro"   # dev: t3.micro, prod: db.t3.small or larger
+rds_allocated_storage = 20              # GB
+rds_database_name    = "sara_db"
+rds_username         = "sara_admin"
+rds_backup_retention_days = 7
+
+# Neo4j Configuration
+neo4j_cpu            = 512
+neo4j_memory         = 1024              # MB
+neo4j_port           = 7687
+
+# EFS Configuration
+efs_performance_mode = "generalPurpose"  # or "maxIO"
+efs_throughput_mode  = "bursting"        # or "provisioned"
+
+# ECR Configuration
+ecr_image_tag_mutability = "MUTABLE"     # or "IMMUTABLE"
+
+# Common Tags
+tags = {
+  Project     = "sara"
+  Environment = "dev"
+  ManagedBy   = "Terraform"
+  Owner       = "your-team"
+}
