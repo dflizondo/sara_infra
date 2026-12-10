@@ -1,12 +1,7 @@
 resource "aws_db_parameter_group" "postgres" {
-  name        = "${var.project_name}-postgres-params-${var.environment}"
-  family      = "postgres15"
+  name        = "${var.project_name}-postgres17-params-${var.environment}"
+  family      = "postgres17"
   description = "Parameter group for PostgreSQL with pgvector support"
-
-  parameter {
-    name  = "shared_preload_libraries"
-    value = "vector"
-  }
 
   tags = merge(
     var.tags,
@@ -50,12 +45,12 @@ resource "aws_db_instance" "postgres" {
   db_subnet_group_name   = aws_db_subnet_group.postgres.name
   vpc_security_group_ids = [var.rds_security_group_id]
 
-  multi_az               = var.environment == "prod" ? true : false
-  storage_encrypted      = true
+  multi_az                = var.environment == "prod" ? true : false
+  storage_encrypted       = true
   backup_retention_period = var.rds_backup_retention_days
-  backup_window          = "03:00-04:00"
-  maintenance_window     = "mon:04:00-mon:05:00"
-  publicly_accessible    = false
+  backup_window           = "03:00-04:00"
+  maintenance_window      = "mon:04:00-mon:05:00"
+  publicly_accessible     = false
 
   skip_final_snapshot       = var.environment != "prod" ? true : false
   final_snapshot_identifier = "${var.project_name}-postgres-snapshot-${formatdate("YYYY-MM-DD-hhmm", timestamp())}"

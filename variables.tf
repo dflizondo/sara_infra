@@ -87,9 +87,9 @@ variable "app_desired_count" {
 
 # RDS PostgreSQL Configuration
 variable "rds_engine_version" {
-  description = "PostgreSQL version (supports pgvector in 15+)"
+  description = "PostgreSQL version (supports pgvector in 17+)"
   type        = string
-  default     = "15.4"
+  default     = "17.12"
 }
 
 variable "rds_instance_class" {

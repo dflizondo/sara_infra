@@ -58,6 +58,7 @@ resource "aws_ecr_repository" "sara_rag" {
   )
 }
 
+
 resource "aws_ecr_lifecycle_policy" "sara_app_policy" {
   repository = aws_ecr_repository.sara_app.name
 
@@ -65,12 +66,24 @@ resource "aws_ecr_lifecycle_policy" "sara_app_policy" {
     rules = [
       {
         rulePriority = 1
-        description  = "Keep last 10 images, expire older untagged images"
+        description  = "Expire untagged images older than 14 days"
         selection = {
           tagStatus   = "untagged"
+          countType   = "sinceImagePushed"
+          countUnit   = "days"
+          countNumber = 14
+        }
+        action = {
+          type = "expire"
+        }
+      },
+      {
+        rulePriority = 2
+        description  = "Keep only the 10 most recent images"
+        selection = {
+          tagStatus   = "any"
           countType   = "imageCountMoreThan"
           countNumber = 10
-          countUnit   = "image"
         }
         action = {
           type = "expire"
@@ -87,12 +100,24 @@ resource "aws_ecr_lifecycle_policy" "sara_api_policy" {
     rules = [
       {
         rulePriority = 1
-        description  = "Keep last 10 images, expire older untagged images"
+        description  = "Expire untagged images older than 14 days"
         selection = {
           tagStatus   = "untagged"
+          countType   = "sinceImagePushed"
+          countUnit   = "days"
+          countNumber = 14
+        }
+        action = {
+          type = "expire"
+        }
+      },
+      {
+        rulePriority = 2
+        description  = "Keep only the 10 most recent images"
+        selection = {
+          tagStatus   = "any"
           countType   = "imageCountMoreThan"
           countNumber = 10
-          countUnit   = "image"
         }
         action = {
           type = "expire"
@@ -109,12 +134,24 @@ resource "aws_ecr_lifecycle_policy" "sara_rag_policy" {
     rules = [
       {
         rulePriority = 1
-        description  = "Keep last 10 images, expire older untagged images"
+        description  = "Expire untagged images older than 14 days"
         selection = {
           tagStatus   = "untagged"
+          countType   = "sinceImagePushed"
+          countUnit   = "days"
+          countNumber = 14
+        }
+        action = {
+          type = "expire"
+        }
+      },
+      {
+        rulePriority = 2
+        description  = "Keep only the 10 most recent images"
+        selection = {
+          tagStatus   = "any"
           countType   = "imageCountMoreThan"
           countNumber = 10
-          countUnit   = "image"
         }
         action = {
           type = "expire"

@@ -355,8 +355,8 @@ resource "aws_ecs_task_definition" "neo4j" {
   volume {
     name = "neo4j-data"
     efs_volume_configuration {
-      file_system_id          = var.efs_file_system_id
-      transit_encryption      = "ENABLED"
+      file_system_id     = var.efs_file_system_id
+      transit_encryption = "ENABLED"
       authorization_config {
         access_point_id = var.neo4j_data_access_point_id
       }
@@ -366,8 +366,8 @@ resource "aws_ecs_task_definition" "neo4j" {
   volume {
     name = "neo4j-logs"
     efs_volume_configuration {
-      file_system_id          = var.efs_file_system_id
-      transit_encryption      = "ENABLED"
+      file_system_id     = var.efs_file_system_id
+      transit_encryption = "ENABLED"
       authorization_config {
         access_point_id = var.neo4j_logs_access_point_id
       }
@@ -438,8 +438,8 @@ resource "aws_ecs_service" "neo4j" {
   launch_type     = "FARGATE"
 
   network_configuration {
-    subnets         = var.private_subnet_ids
-    security_groups = [var.neo4j_security_group_id]
+    subnets          = var.private_subnet_ids
+    security_groups  = [var.neo4j_security_group_id]
     assign_public_ip = false
   }
 

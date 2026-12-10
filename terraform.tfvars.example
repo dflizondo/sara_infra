@@ -26,7 +26,7 @@ app_memory           = 512
 app_desired_count    = 1   # 2-3 for prod for HA
 
 # RDS PostgreSQL Configuration
-rds_engine_version   = "15.4"
+rds_engine_version   = "17.12"
 rds_instance_class   = "db.t3.micro"   # dev: t3.micro, prod: db.t3.small or larger
 rds_allocated_storage = 20              # GB
 rds_database_name    = "sara_db"
@@ -50,5 +50,5 @@ tags = {
   Project     = "sara"
   Environment = "dev"
   ManagedBy   = "Terraform"
-  Owner       = "your-team"
+  Owner       = "sara-team"
 }
