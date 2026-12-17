@@ -125,3 +125,9 @@ variable "neo4j_memory" {
 variable "tags" {
   type = map(string)
 }
+
+variable "rag_docs_path" {
+  description = "Path to the RAG knowledge documents inside the container"
+  type        = string
+  default     = "/app/conocimiento_sara"
+}

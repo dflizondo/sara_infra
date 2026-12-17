@@ -190,11 +190,12 @@ resource "aws_ecs_task_definition" "sara_api" {
 }
 
 resource "aws_ecs_service" "sara_api" {
-  name            = "${var.project_name}-api-service"
-  cluster         = aws_ecs_cluster.main.id
-  task_definition = aws_ecs_task_definition.sara_api.arn
-  desired_count   = var.app_desired_count
-  launch_type     = "FARGATE"
+  name                   = "${var.project_name}-api-service"
+  cluster                = aws_ecs_cluster.main.id
+  task_definition        = aws_ecs_task_definition.sara_api.arn
+  desired_count          = var.app_desired_count
+  launch_type            = "FARGATE"
+  enable_execute_command = true
 
   network_configuration {
     subnets          = var.private_subnet_ids
@@ -270,6 +271,10 @@ resource "aws_ecs_task_definition" "sara_rag" {
         {
           name  = "NEO4J_URL"
           value = "bolt://sara-neo4j-service:${var.neo4j_port}"
+        },
+        {
+          name  = "DOCS_PATH"
+          value = var.rag_docs_path
         }
       ]
       secrets = [

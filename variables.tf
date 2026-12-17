@@ -177,3 +177,9 @@ variable "tags" {
     CreatedAt = "2024"
   }
 }
+
+variable "rag_docs_path" {
+  description = "Path to the RAG documents inside the container"
+  type        = string
+  default     = "/app/conocimiento_sara"
+}

@@ -140,11 +140,15 @@ resource "aws_security_group" "efs" {
   vpc_id      = var.vpc_id
 
   ingress {
-    description     = "NFS from ECS tasks"
-    from_port       = 2049
-    to_port         = 2049
-    protocol        = "tcp"
-    security_groups = [aws_security_group.ecs_tasks.id]
+    description = "NFS from ECS and Neo4j tasks"
+    from_port   = 2049
+    to_port     = 2049
+    protocol    = "tcp"
+
+    security_groups = [
+      aws_security_group.ecs_tasks.id,
+      aws_security_group.neo4j.id
+    ]
   }
 
   egress {

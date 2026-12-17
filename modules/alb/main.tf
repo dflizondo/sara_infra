@@ -16,7 +16,7 @@ resource "aws_lb" "main" {
 }
 
 resource "aws_lb_target_group" "sara_app" {
-  name        = "${var.project_name}-app-tg-${var.environment}"
+  name        = "${var.project_name}-app-tg-${var.environment}-v2"
   port        = var.container_port_app
   protocol    = "HTTP"
   vpc_id      = var.vpc_id
@@ -31,10 +31,14 @@ resource "aws_lb_target_group" "sara_app" {
     matcher             = "200"
   }
 
+  lifecycle {
+    create_before_destroy = true
+  }
+
   tags = merge(
     var.tags,
     {
-      Name = "${var.project_name}-app-tg-${var.environment}"
+      Name = "${var.project_name}-app-tg-${var.environment}-v2"
     }
   )
 }
@@ -64,7 +68,7 @@ resource "aws_lb_target_group" "sara_api" {
 }
 
 resource "aws_lb_target_group" "sara_rag" {
-  name        = "${var.project_name}-rag-tg-${var.environment}"
+  name        = "${var.project_name}-rag-tg-${var.environment}-v2"
   port        = var.container_port_rag
   protocol    = "HTTP"
   vpc_id      = var.vpc_id
@@ -79,10 +83,14 @@ resource "aws_lb_target_group" "sara_rag" {
     matcher             = "200"
   }
 
+  lifecycle {
+    create_before_destroy = true
+  }
+
   tags = merge(
     var.tags,
     {
-      Name = "${var.project_name}-rag-tg-${var.environment}"
+      Name = "${var.project_name}-rag-tg-${var.environment}-v2"
     }
   )
 }

@@ -116,4 +116,5 @@ module "ecs" {
   neo4j_cpu                   = var.neo4j_cpu
   neo4j_memory                = var.neo4j_memory
   tags                        = var.tags
+  rag_docs_path               = var.rag_docs_path
 }

@@ -52,8 +52,8 @@ resource "aws_db_instance" "postgres" {
   maintenance_window      = "mon:04:00-mon:05:00"
   publicly_accessible     = false
 
-  skip_final_snapshot       = var.environment != "prod" ? true : false
-  final_snapshot_identifier = "${var.project_name}-postgres-snapshot-${formatdate("YYYY-MM-DD-hhmm", timestamp())}"
+  skip_final_snapshot       = var.environment != "prod"
+  final_snapshot_identifier = "${var.project_name}-postgres-final-snapshot-${var.environment}"
 
   tags = merge(
     var.tags,
