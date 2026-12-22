@@ -50,21 +50,21 @@ variable "ecs_cluster_name" {
 }
 
 variable "container_port_app" {
-  description = "Port for sara_app container"
+  description = "Port for sara_app container (nginx)"
   type        = number
-  default     = 3000
+  default     = 80
 }
 
 variable "container_port_api" {
-  description = "Port for sara_api container"
+  description = "Port for sara_api container (nginx)"
   type        = number
-  default     = 8000
+  default     = 80
 }
 
 variable "container_port_rag" {
   description = "Port for sara_rag container"
   type        = number
-  default     = 8001
+  default     = 8000
 }
 
 variable "app_cpu" {

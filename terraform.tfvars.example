@@ -14,9 +14,9 @@ availability_zones    = ["us-east-1a", "us-east-1b"]
 
 # ECS Configuration
 ecs_cluster_name      = "sara-cluster"
-container_port_app   = 3000
-container_port_api   = 8000
-container_port_rag   = 8001
+container_port_app   = 80
+container_port_api   = 80
+container_port_rag   = 8000
 
 # Task sizing (adjust based on your needs)
 # For dev: 256 CPU, 512 MB memory

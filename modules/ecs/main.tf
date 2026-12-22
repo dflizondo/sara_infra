@@ -90,11 +90,12 @@ resource "aws_ecs_task_definition" "sara_app" {
 }
 
 resource "aws_ecs_service" "sara_app" {
-  name            = "${var.project_name}-app-service"
-  cluster         = aws_ecs_cluster.main.id
-  task_definition = aws_ecs_task_definition.sara_app.arn
-  desired_count   = var.app_desired_count
-  launch_type     = "FARGATE"
+  name                   = "${var.project_name}-app-service"
+  cluster                = aws_ecs_cluster.main.id
+  task_definition        = aws_ecs_task_definition.sara_app.arn
+  desired_count          = var.app_desired_count
+  launch_type            = "FARGATE"
+  enable_execute_command = true
 
   network_configuration {
     subnets          = var.private_subnet_ids
@@ -117,6 +118,27 @@ resource "aws_ecs_service" "sara_app" {
 }
 
 # ==================== sara_api ====================
+
+resource "random_id" "sara_api_app_key" {
+  byte_length = 32
+}
+
+resource "aws_secretsmanager_secret" "sara_api_app_key" {
+  name                    = "${var.project_name}/api/app-key"
+  recovery_window_in_days = 7
+
+  tags = merge(
+    var.tags,
+    {
+      Name = "${var.project_name}-api-app-key"
+    }
+  )
+}
+
+resource "aws_secretsmanager_secret_version" "sara_api_app_key" {
+  secret_id     = aws_secretsmanager_secret.sara_api_app_key.id
+  secret_string = "base64:${random_id.sara_api_app_key.b64_std}"
+}
 
 resource "aws_ecs_task_definition" "sara_api" {
   family                   = "${var.project_name}-api"
@@ -148,8 +170,28 @@ resource "aws_ecs_task_definition" "sara_api" {
       }
       environment = [
         {
-          name  = "ENVIRONMENT"
+          name  = "APP_NAME"
+          value = "Laravel"
+        },
+        {
+          name  = "APP_ENV"
           value = var.environment
+        },
+        {
+          name  = "APP_URL"
+          value = "http://${var.alb_dns_name}"
+        },
+        {
+          name  = "FRONTEND_URL"
+          value = "http://${var.alb_dns_name}"
+        },
+        {
+          name  = "LOG_LEVEL"
+          value = "info"
+        },
+        {
+          name  = "DB_CONNECTION"
+          value = "pgsql"
         },
         {
           name  = "DB_HOST"
@@ -160,19 +202,31 @@ resource "aws_ecs_task_definition" "sara_api" {
           value = "5432"
         },
         {
-          name  = "DB_NAME"
+          name  = "DB_DATABASE"
           value = var.rds_database_name
         },
         {
-          name  = "DB_USER"
+          name  = "DB_USERNAME"
           value = var.rds_username
         },
         {
-          name  = "RAG_SERVICE_URL"
-          value = "http://${var.alb_dns_name}/rag"
+          name  = "AWS_DEFAULT_REGION"
+          value = var.aws_region
+        },
+        {
+          name  = "PYTHON_RAG_BASE_URL"
+          value = "http://${var.alb_dns_name}"
+        },
+        {
+          name  = "PYTHON_RAG_TIMEOUT"
+          value = "180"
         }
       ]
       secrets = [
+        {
+          name      = "APP_KEY"
+          valueFrom = aws_secretsmanager_secret.sara_api_app_key.arn
+        },
         {
           name      = "DB_PASSWORD"
           valueFrom = "${var.rds_password_secret_arn}:password::"
@@ -219,6 +273,18 @@ resource "aws_ecs_service" "sara_api" {
 
 # ==================== sara_rag ====================
 
+resource "aws_secretsmanager_secret" "sara_rag_openrouter_api_key" {
+  name                    = "${var.project_name}/rag/openrouter-api-key"
+  recovery_window_in_days = 7
+
+  tags = merge(
+    var.tags,
+    {
+      Name = "${var.project_name}-rag-openrouter-api-key"
+    }
+  )
+}
+
 resource "aws_ecs_task_definition" "sara_rag" {
   family                   = "${var.project_name}-rag"
   network_mode             = "awsvpc"
@@ -253,6 +319,10 @@ resource "aws_ecs_task_definition" "sara_rag" {
           value = var.environment
         },
         {
+          name  = "DEBUG"
+          value = "false"
+        },
+        {
           name  = "DB_HOST"
           value = var.rds_address
         },
@@ -269,8 +339,92 @@ resource "aws_ecs_task_definition" "sara_rag" {
           value = var.rds_username
         },
         {
-          name  = "NEO4J_URL"
+          name  = "POSTGRES_HOST"
+          value = var.rds_address
+        },
+        {
+          name  = "POSTGRES_PORT"
+          value = "5432"
+        },
+        {
+          name  = "POSTGRES_DB"
+          value = var.rds_database_name
+        },
+        {
+          name  = "POSTGRES_USER"
+          value = var.rds_username
+        },
+        {
+          name  = "NEO4J_URI"
           value = "bolt://sara-neo4j-service:${var.neo4j_port}"
+        },
+        {
+          name  = "NEO4J_USER"
+          value = "neo4j"
+        },
+        {
+          name  = "LLM_PROVIDER"
+          value = "openrouter"
+        },
+        {
+          name  = "LLM_MODEL"
+          value = "google/gemini-3.5-flash-lite"
+        },
+        {
+          name  = "OPENROUTER_BASE_URL"
+          value = "https://openrouter.ai/api/v1"
+        },
+        {
+          name  = "OPENROUTER_MODEL_FAST"
+          value = "google/gemini-3.5-flash-lite"
+        },
+        {
+          name  = "OPENROUTER_MODEL_FAST_FALLBACK"
+          value = "deepseek/deepseek-chat-v3-0324"
+        },
+        {
+          name  = "OPENROUTER_MODEL_DEEP"
+          value = ""
+        },
+        {
+          name  = "OPENROUTER_MODEL_ROUTING_ENABLED"
+          value = "true"
+        },
+        {
+          name  = "OPENROUTER_DEEP_MAX_INPUT_CHARS"
+          value = "2048"
+        },
+        {
+          name  = "EMBED_PROVIDER"
+          value = "openrouter"
+        },
+        {
+          name  = "OPENROUTER_EMBEDDING_MODEL"
+          value = "openai/text-embedding-3-small"
+        },
+        {
+          name  = "COLLECTION_NAME"
+          value = "algebra_lineal"
+        },
+        {
+          name  = "RETRIEVAL_TYPE"
+          value = "VECTOR"
+        },
+        {
+          name  = "TOP_K"
+          value = "4"
+        },
+        {
+          name  = "CHUNK_SIZE"
+          value = "300"
+        },
+        {
+          name  = "CHUNK_OVERLAP"
+          value = "80"
+        },
+        {
+          name  = "TEMPERATURE"
+          value = "0.1"
         },
         {
           name  = "DOCS_PATH"
@@ -281,6 +435,18 @@ resource "aws_ecs_task_definition" "sara_rag" {
         {
           name      = "DB_PASSWORD"
           valueFrom = "${var.rds_password_secret_arn}:password::"
+        },
+        {
+          name      = "POSTGRES_PASSWORD"
+          valueFrom = "${var.rds_password_secret_arn}:password::"
+        },
+        {
+          name      = "NEO4J_PASSWORD"
+          valueFrom = "${aws_secretsmanager_secret.neo4j_password.arn}:password::"
+        },
+        {
+          name      = "OPENROUTER_API_KEY"
+          valueFrom = aws_secretsmanager_secret.sara_rag_openrouter_api_key.arn
         }
       ]
     }
@@ -295,11 +461,12 @@ resource "aws_ecs_task_definition" "sara_rag" {
 }
 
 resource "aws_ecs_service" "sara_rag" {
-  name            = "${var.project_name}-rag-service"
-  cluster         = aws_ecs_cluster.main.id
-  task_definition = aws_ecs_task_definition.sara_rag.arn
-  desired_count   = var.app_desired_count
-  launch_type     = "FARGATE"
+  name                   = "${var.project_name}-rag-service"
+  cluster                = aws_ecs_cluster.main.id
+  task_definition        = aws_ecs_task_definition.sara_rag.arn
+  desired_count          = var.app_desired_count
+  launch_type            = "FARGATE"
+  enable_execute_command = true
 
   network_configuration {
     subnets          = var.private_subnet_ids

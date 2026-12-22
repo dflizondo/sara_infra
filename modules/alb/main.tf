@@ -55,8 +55,15 @@ resource "aws_lb_target_group" "sara_api" {
     unhealthy_threshold = 2
     timeout             = 5
     interval            = 30
-    path                = "/health"
+    # /up lo sirve Laravel (pasa por nginx -> PHP-FPM -> app), a diferencia de
+    # /health que nginx responde solo. El health check va directo al target,
+    # por lo que no depende de la regla /api/* del listener.
+    path                = "/up"
     matcher             = "200"
+  }
+
+  lifecycle {
+    create_before_destroy = true
   }
 
   tags = merge(
@@ -108,7 +115,8 @@ resource "aws_lb_listener" "main" {
 
 resource "aws_lb_listener_rule" "sara_api" {
   listener_arn = aws_lb_listener.main.arn
-  priority     = 1
+  # Debe evaluarse DESPUÉS de sara_rag, cuyos paths /api/ask* son más específicos que /api/*
+  priority     = 10
 
   action {
     type             = "forward"
@@ -133,7 +141,9 @@ resource "aws_lb_listener_rule" "sara_rag" {
 
   condition {
     path_pattern {
-      values = ["/rag/*"]
+      # sara_api llama a rag vía ALB (PYTHON_RAG_BASE_URL = http://<alb>) con
+      # /api/ask, /api/ask-stream y /api/conversations/*; FastAPI no usa prefijo /rag.
+      values = ["/rag/*", "/api/ask", "/api/ask-stream", "/api/conversations/*"]
     }
   }
 }
