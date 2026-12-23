@@ -70,15 +70,17 @@ module "efs" {
 module "alb" {
   source = "./modules/alb"
 
-  project_name          = var.project_name
-  environment           = var.environment
-  vpc_id                = module.vpc.vpc_id
-  public_subnet_ids     = module.vpc.public_subnet_ids
-  alb_security_group_id = module.security.alb_security_group_id
-  container_port_app    = var.container_port_app
-  container_port_api    = var.container_port_api
-  container_port_rag    = var.container_port_rag
-  tags                  = var.tags
+  project_name                = var.project_name
+  environment                 = var.environment
+  vpc_id                      = module.vpc.vpc_id
+  public_subnet_ids           = module.vpc.public_subnet_ids
+  alb_security_group_id       = module.security.alb_security_group_id
+  container_port_app          = var.container_port_app
+  container_port_api          = var.container_port_api
+  container_port_rag          = var.container_port_rag
+  private_subnet_ids          = module.vpc.private_subnet_ids
+  neo4j_alb_security_group_id = module.security.neo4j_alb_security_group_id
+  tags                        = var.tags
 }
 
 module "ecs" {
@@ -90,6 +92,9 @@ module "ecs" {
   private_subnet_ids          = module.vpc.private_subnet_ids
   ecs_tasks_security_group_id = module.security.ecs_tasks_security_group_id
   neo4j_security_group_id     = module.security.neo4j_security_group_id
+  neo4j_target_group_arn      = module.alb.neo4j_target_group_arn
+  neo4j_alb_dns_name          = module.alb.neo4j_alb_dns_name
+  neo4j_http_port             = 7474
   sara_app_target_group_arn   = module.alb.sara_app_target_group_arn
   sara_api_target_group_arn   = module.alb.sara_api_target_group_arn
   sara_rag_target_group_arn   = module.alb.sara_rag_target_group_arn

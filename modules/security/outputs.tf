@@ -18,6 +18,11 @@ output "neo4j_security_group_id" {
   value       = aws_security_group.neo4j.id
 }
 
+output "neo4j_alb_security_group_id" {
+  description = "Internal ALB security group ID for Neo4j HTTP"
+  value       = aws_security_group.neo4j_alb.id
+}
+
 output "efs_security_group_id" {
   description = "EFS security group ID"
   value       = aws_security_group.efs.id

@@ -122,6 +122,21 @@ variable "neo4j_memory" {
   type = number
 }
 
+variable "neo4j_target_group_arn" {
+  description = "Target group of the internal Neo4j ALB"
+  type        = string
+}
+
+variable "neo4j_alb_dns_name" {
+  description = "DNS name of the internal Neo4j ALB"
+  type        = string
+}
+
+variable "neo4j_http_port" {
+  description = "Neo4j HTTP API port (ALB listener and container port)"
+  type        = number
+}
+
 variable "tags" {
   type = map(string)
 }

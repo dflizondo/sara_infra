@@ -356,7 +356,7 @@ resource "aws_ecs_task_definition" "sara_rag" {
         },
         {
           name  = "NEO4J_URI"
-          value = "bolt://sara-neo4j-service:${var.neo4j_port}"
+          value = "http://${var.neo4j_alb_dns_name}:${var.neo4j_http_port}"
         },
         {
           name  = "NEO4J_USER"
@@ -609,10 +609,24 @@ resource "aws_ecs_service" "neo4j" {
   desired_count   = 1
   launch_type     = "FARGATE"
 
+  # Neo4j usa un solo store en EFS: no debe haber dos tareas a la vez.
+  # Se detiene la tarea vieja antes de arrancar la nueva.
+  # Tiempo para arrancar Neo4j sobre EFS (~40 s) antes de evaluar el health check del ALB.
+  health_check_grace_period_seconds = 180
+
+  deployment_minimum_healthy_percent = 0
+  deployment_maximum_percent         = 100
+
   network_configuration {
     subnets          = var.private_subnet_ids
     security_groups  = [var.neo4j_security_group_id]
     assign_public_ip = false
+  }
+
+  load_balancer {
+    target_group_arn = var.neo4j_target_group_arn
+    container_name   = "${var.project_name}-neo4j"
+    container_port   = var.neo4j_http_port
   }
 
   tags = merge(

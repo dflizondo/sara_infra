@@ -44,7 +44,7 @@ resource "aws_lb_target_group" "sara_app" {
 }
 
 resource "aws_lb_target_group" "sara_api" {
-  name        = "${var.project_name}-api-tg-${var.environment}"
+  name        = "${var.project_name}-api-tg-${var.environment}-v2"
   port        = var.container_port_api
   protocol    = "HTTP"
   vpc_id      = var.vpc_id
@@ -58,8 +58,8 @@ resource "aws_lb_target_group" "sara_api" {
     # /up lo sirve Laravel (pasa por nginx -> PHP-FPM -> app), a diferencia de
     # /health que nginx responde solo. El health check va directo al target,
     # por lo que no depende de la regla /api/* del listener.
-    path                = "/up"
-    matcher             = "200"
+    path    = "/up"
+    matcher = "200"
   }
 
   lifecycle {
@@ -69,7 +69,7 @@ resource "aws_lb_target_group" "sara_api" {
   tags = merge(
     var.tags,
     {
-      Name = "${var.project_name}-api-tg-${var.environment}"
+      Name = "${var.project_name}-api-tg-${var.environment}-v2"
     }
   )
 }
@@ -116,7 +116,7 @@ resource "aws_lb_listener" "main" {
 resource "aws_lb_listener_rule" "sara_api" {
   listener_arn = aws_lb_listener.main.arn
   # Debe evaluarse DESPUÉS de sara_rag, cuyos paths /api/ask* son más específicos que /api/*
-  priority     = 10
+  priority = 10
 
   action {
     type             = "forward"

@@ -98,25 +98,45 @@ resource "aws_security_group" "rds" {
   )
 }
 
+resource "aws_security_group" "neo4j_alb" {
+  name        = "${var.project_name}-neo4j-alb-sg-${var.environment}"
+  description = "Security group for internal ALB in front of Neo4j HTTP"
+  vpc_id      = var.vpc_id
+
+  ingress {
+    description     = "HTTP from ECS tasks"
+    from_port       = 7474
+    to_port         = 7474
+    protocol        = "tcp"
+    security_groups = [aws_security_group.ecs_tasks.id]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = merge(
+    var.tags,
+    {
+      Name = "${var.project_name}-neo4j-alb-sg-${var.environment}"
+    }
+  )
+}
+
 resource "aws_security_group" "neo4j" {
   name        = "${var.project_name}-neo4j-sg-${var.environment}"
   description = "Security group for Neo4j"
   vpc_id      = var.vpc_id
 
   ingress {
-    description     = "Neo4j Bolt from ECS tasks"
-    from_port       = var.neo4j_port
-    to_port         = var.neo4j_port
-    protocol        = "tcp"
-    security_groups = [aws_security_group.ecs_tasks.id]
-  }
-
-  ingress {
-    description     = "Neo4j HTTP from ECS tasks"
+    description     = "Neo4j HTTP from internal ALB only"
     from_port       = 7474
     to_port         = 7474
     protocol        = "tcp"
-    security_groups = [aws_security_group.ecs_tasks.id]
+    security_groups = [aws_security_group.neo4j_alb.id]
   }
 
   egress {
